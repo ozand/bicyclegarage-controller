@@ -6,6 +6,26 @@ A Bluetooth LE remote for the M5StickS3 (K150). Use it on battery with an OpenBi
 
 [Download the firmware](https://github.com/ozand/bicyclegarage-controller/releases/latest) and follow the [Linux installation guide](docs/install.md). The firmware ZIP includes the four images and local tools. No compiler is required. Save a private backup before writing to the board.
 
+## Wire two Hat2-Bus shifters
+
+The current `sticks3` source build enables **G5 (+)** and **G6 (−)**. The original **v0.1.0 ZIP** has these inputs disabled. For external switches, [build from this branch](#build-and-test) and follow the [update guide](docs/update.md). The built-in buttons still work with nothing attached.
+
+Power off the StickS3 and unplug USB before wiring. Use two normally open momentary switches. Match the labels on the back of the K150 to the [Hat2-Bus pin map](https://docs.m5stack.com/en/core/StickS3). The diagram follows the printed legend with the connector at the top.
+
+```text
+             Column 1     2       3      4     5    6    7       8
+Even pins (2–16)   G5     G4      G6     G7    G43  G44  G2      G3
+Odd pins  (1–15)   GND    EXT_5V  BOOT   G1    G8   BAT  3V3_L2  5V_IN
+
+G5  (pin 2) ────[ + switch ]────┐
+                                ├──── GND (pin 1)
+G6  (pin 6) ────[ − switch ]────┘
+```
+
+Connect each switch between its signal and the shared ground. **Leave all power pins and BOOT disconnected.** Both inputs use internal pull-ups. For a four-leg switch, use a continuity meter to select two legs that connect only while pressed.
+
+With the bike stationary, connect over BLE and start a ride outside ERG. Select a middle rear sprocket. Press **+** for a smaller sprocket (harder), release, then press **−** for a larger one (easier). Each press shifts once. OpenBikeControl-only hosts get sequential shifts. In workout mode these buttons adjust intensity. The Voice page ignores both external switches.
+
 ## On the StickS3
 
 Hold the face button to cycle through **Ride → Climb → Group → Voice**. Pairing appears before connection. ERG changes the controls on the Ride page.
@@ -42,7 +62,7 @@ Independent shifts require a host that supports the [drivetrain extension](docs/
 
 For the matching Arduino sources, see the [rebuild guide](docs/rebuild.md). Install PlatformIO Core and run `pio run -e sticks3`. Platform, board configuration and M5 libraries are pinned in [platformio.ini](platformio.ini). See [M5Stack hardware documentation](https://docs.m5stack.com/en/core/StickS3) and [OpenBikeControl BLE](https://github.com/OpenBikeControl/openbikecontrol-protocol/blob/main/BLE.md).
 
-Optional build flags are `-DBG_DOUBLE_MS=260`, `-DBG_DIM_SECONDS=40` (0 disables idle dimming), `-DBG_MANUAL_STEER=1`, and `-DBG_EXTERNAL_UP=<pin>` / `-DBG_EXTERNAL_DOWN=<pin>` for momentary active-low switches. External inputs are disabled by default. Verify pin assignments and voltage before connecting external hardware.
+Optional build flags are `-DBG_DOUBLE_MS=260`, `-DBG_DIM_SECONDS=40` (0 disables idle dimming) and `-DBG_MANUAL_STEER=1`. To free G5 and G6 for another accessory, remove both `BG_EXTERNAL_*` flags in `platformio.ini` and rebuild.
 
 Run the portable tests with a C++11 compiler from the project root.
 

@@ -21,7 +21,7 @@ The button decoder emits logical actions. Independent front and rear shifts requ
 
 ## Optional shifters
 
-External buttons are disabled by default. No wiring is required. A board adapter can pass two additional logical pressed states to Controls.update as extUp and extDown. Leave these arguments false when the hardware is absent. Choose pins and electrical levels for the actual adapter before enabling it.
+The current StickS3 build reads two normally open switches on G5 (up) and G6 (down) with internal pull-ups. See the [Hat2-Bus wiring diagram](../README.md#wire-two-hat2-bus-shifters). The original v0.1.0 release leaves both inputs disabled.
 
 Each external button acts once as soon as its press stabilizes, without waiting for a second click. Up means harder and down means easier on the rear cassette. Workout mode maps them to intensity changes. Both external buttons together are ignored. Built-in gestures take priority. Release both external buttons before the next press.
 
