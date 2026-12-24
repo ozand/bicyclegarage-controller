@@ -2,6 +2,8 @@
 
 Use USB for a deliberate maintenance operation on **one identified M5StickS3 K150**. Normal rides use BLE. The helper targets Arduino ESP32 2.0.17, its default 8 MiB layout and esptool 5.7.0. It never searches for a port or writes on connection.
 
+For a prebuilt release, follow [Install without compiling](install.md) and skip the build step below. The release archive uses the directory `bundle` in place of `controller-bundle`.
+
 ## Prepare and check the build
 
 On the trusted build machine, build the pinned project from its root and put the four matching files into one directory.

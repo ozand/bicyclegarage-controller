@@ -1,23 +1,36 @@
-# StickS3 verification, 2026-12-25
+# Check your StickS3
 
-## Physical device
+These checks use the public example host and synthetic ride data. You can leave the trainer disconnected. Run commands from the repository root with Python 3.
 
-The target was identified by physical disconnection of the other Espressif board, stable USB path, ESP32-S3-PICO-1 package check and 8 MiB flash size. Two full flash reads matched before installation. The backup remains private to the maintenance account. All four programming regions passed esptool verification. NVS bytes were unchanged by writing.
+## Check the example without hardware
 
-The installed bundle digest from `scripts/update.py` is `54651ba1b9f4b7707fa4e2163f21b7d461c89907ddc87d26b8b00918e563d90e`. Rebuilding may change build timestamps. Always validate the actual bundle. PlatformIO reports 56,296 bytes of static RAM and 1,239,885 bytes of application flash.
+Run `python scripts/producer.py`. Expect two 20-byte frames beginning with `01 01` and `01 02`. This checks the [telemetry example](protocol.md) without using Bluetooth.
 
-On Fedora 45, Bleak 3.1.0 discovered **BG StickS3**. The test in `scripts/smoke.py` twice opened OpenBikeControl and the optional service. After subscribing to both channels and writing identity and telemetry, it read back [1,63,0,100,16,50,17]. This indicates both streams were fresh, IMU calibration finished and the firmware recognized a 240×135 display and microphone support. After 3.4 seconds without valid data it read [1,44,0,100,255,255,255]. A separate producer delivered a simulated 50×20 drivetrain.
+## Check Bluetooth and reconnect
 
-## Software checks
+Use a StickS3 running the controller firmware. Close the cycling app, keep just one **BG StickS3** advertising nearby and leave it still for calibration. In a Python virtual environment, run the following commands with Bluetooth enabled.
 
-The four portable C++ test programs passed with MSVC /W4 /WX. They exercise single and double clicks, ERG actions, unwired inputs, vibration and drift rejection, turn detection, telemetry expiry and local voice matching. Desktop integration in BicycleGarage passed 635 tests with 7 ignored. Coverage includes all 24 combinations on the compact 2×12 setup.
+```sh
+python -m pip install bleak
+python scripts/smoke.py
+```
 
-## Native ride on Fedora
+The test connects twice. It sends gear **16/22** with **50 × 17** teeth, checks the reported state and verifies that stale readings disappear after updates stop. Look for a final `PASS`. If discovery fails, disconnect other hosts, check Bluetooth permissions and try again.
 
-The first simulator run rendered the course but BlueZ aborted the BLE connection. Two independent Bleak sessions subsequently passed. Two further launches of BicycleGarage connected in 1019 ms and 155 ms. The latter used the installed desktop executable without a separate scanner. Both produced status bytes [1,63,0,100,16,50,17] on repeated reads from the physical controller during the ride. The first successful run rendered 1,848 frames. This establishes live telemetry with a simulated trainer. It does not establish a connection success rate or resolve the initial radio abort.
+## Check the buttons and screen
 
-The test used an isolated profile. No physical click was recorded during the demo. Button gestures, steering and voice recognition have software coverage only. The firmware maintenance window opened under GTK on Fedora.
+Run `python scripts/producer.py --ble --seconds 60`. Start on **Ride** outside workout mode. Wait for **50 × 20**, then try these actions in order. Allow the display to update between gestures.
 
-## On-bike checks
+| Action | Expected result |
+| --- | --- |
+| Click the face button once | Rear changes to 18 teeth |
+| Double-click the face button | Rear returns to 20 teeth |
+| Double-click the side button | Front changes to 34 teeth |
+| Click the side button once | Front returns to 50 teeth |
+| Hold the face button, release, then hold again | Climb shows 3,200 m remaining, then Group shows position 3 of 8 |
 
-The controller can run without USB data. Check unplugged runtime, display legibility and microphone sensitivity on the intended bike. Calibrate at rest and test turns while the trainer is stationary. External switches were intentionally left unwired. A successful GATT write alone does not demonstrate a button click or handling under real trainer load.
+When the example exits, the controller should return to waiting for a connection. See the [button guide](controls.md) for timing and workout actions.
+
+## What still needs a rider
+
+The example cannot measure battery endurance, readability on your handlebar, [voice recognition](voice.md) in a noisy room or trainer response under load. Check these separately. Test [steering](steering.md) while stationary and only if the trainer allows the bars to turn.

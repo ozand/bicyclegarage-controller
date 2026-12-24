@@ -2,6 +2,10 @@
 
 A Bluetooth LE remote for the M5StickS3 (K150). Use it on battery with an OpenBikeControl host. A separate, versioned GATT service lets any host report ride data and handle front and rear shifts, passing and steering. No account, Wi-Fi, cloud service or USB connection to the riding computer is required.
 
+## Install on M5StickS3 (K150)
+
+[Download the firmware](https://github.com/ozand/bicyclegarage-controller/releases/latest) and follow the [Linux installation guide](docs/install.md). The firmware ZIP includes the four images and local tools. No compiler is required. Save a private backup before writing to the board.
+
 ## On the StickS3
 
 Hold the face button to cycle through **Ride → Climb → Group → Voice**. Pairing appears before connection. ERG changes the controls on the Ride page.
@@ -36,7 +40,7 @@ Independent shifts require a host that supports the [drivetrain extension](docs/
 
 ## Build and test
 
-Install PlatformIO Core and run `pio run -e sticks3`. Platform, board configuration and M5 libraries are pinned in [platformio.ini](platformio.ini). See [M5Stack hardware documentation](https://docs.m5stack.com/en/core/StickS3) and [OpenBikeControl BLE](https://github.com/OpenBikeControl/openbikecontrol-protocol/blob/main/BLE.md).
+For the matching Arduino sources, see the [rebuild guide](docs/rebuild.md). Install PlatformIO Core and run `pio run -e sticks3`. Platform, board configuration and M5 libraries are pinned in [platformio.ini](platformio.ini). See [M5Stack hardware documentation](https://docs.m5stack.com/en/core/StickS3) and [OpenBikeControl BLE](https://github.com/OpenBikeControl/openbikecontrol-protocol/blob/main/BLE.md).
 
 Optional build flags are `-DBG_DOUBLE_MS=260`, `-DBG_DIM_SECONDS=40` (0 disables idle dimming), `-DBG_MANUAL_STEER=1`, and `-DBG_EXTERNAL_UP=<pin>` / `-DBG_EXTERNAL_DOWN=<pin>` for momentary active-low switches. External inputs are disabled by default. Verify pin assignments and voltage before connecting external hardware.
 
@@ -55,4 +59,8 @@ python scripts/producer.py
 
 With a single test device advertising and the optional Bleak package installed, run `python scripts/smoke.py`. It connects twice, writes synthetic telemetry, checks firmware status and verifies expiry. Disconnect the cycling application before testing. No BLE test proves physical key placement, display legibility, microphone accuracy or handlebar behavior.
 
-[Implementation priorities](docs/backlog.md) · [Hardware verification](docs/verification.md)
+[Check your controller](docs/verification.md) · [Contributing](CONTRIBUTING.md) · [Report a security issue](SECURITY.md)
+
+## License
+
+The original controller firmware, tools and documentation are available under the [MIT License](LICENSE). Bundled libraries, fonts and platform components retain their [own terms](THIRD_PARTY_NOTICES.md).
