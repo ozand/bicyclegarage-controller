@@ -31,15 +31,23 @@ struct Fixture {
 
 int main() {
     Fixture startup;
+    startup.controls.shortcuts = false;
     startup.poll(4, 1000);
     startup.poll(5, 80);
     startup.poll(4, 350);
     startup.expect({1}); // Built-in shift only, no shift from the held input.
+    assert(startup.controls.externalSeen == 0);
     startup.poll(0, 60);
+    startup.poll(8, 10); // bounce
+    startup.poll(0, 50);
+    assert(startup.controls.externalSeen == 0);
     startup.tap(8);
+    assert(startup.controls.externalSeen == 2);
     startup.tap(4);
+    assert(startup.controls.externalSeen == 3);
     startup.expect({2, 1});
     Fixture f;
+    f.controls.shortcuts = false;
     for (int i = 0; i < 10; ++i) {
         f.poll(1, 10);
         f.poll(0, 10);
@@ -97,11 +105,12 @@ int main() {
     f.tap(8);
     f.expect({0x30, 0x31});
     f.workout = false;
+    f.poll(0, 60);
     f.poll(4, 1500);
     f.poll(0, 50);
     f.tap(8);
     f.tap(12);
-    f.expect({1, 2});
+    f.expect({1, 1, 1, 1, 1, 2, Controls::ToggleFront});
     f.t = UINT32_MAX - 100;
     f.controls.doubleMs = 400;
     f.tap(2);
@@ -114,5 +123,72 @@ int main() {
     f.tap(1);
     f.poll(0, 130);
     f.expect({1, 1});
+    for (bool shortcuts : {false, true}) {
+        Fixture e;
+        e.controls.shortcuts = shortcuts;
+        e.poll(0, 50);
+        e.poll(4, 45);
+        e.poll(12, 300);
+        e.poll(8, 1100);
+        e.poll(0, 500);
+        e.expect({Controls::ToggleFront});
+        e.tap(4);
+        e.tap(12);
+        e.poll(0, 300);
+        e.expect({1, Controls::ToggleFront});
+        e.tap(8);
+        e.poll(8, 40);
+        e.poll(12, 70);
+        e.poll(0, 300);
+        e.expect({2, Controls::ToggleFront});
+        e.t = UINT32_MAX - 100;
+        e.poll(8, 2000);
+        e.poll(0, 300);
+        e.expect({2, 2, 2, 2, 2});
+        e.poll(4, 550);
+        e.poll(12, 300);
+        e.poll(0, 400);
+        if (shortcuts) e.expect({1});
+        else e.expect({1, 1});
+        e.workout = true;
+        e.poll(0, 60);
+        e.poll(4, 2000);
+        e.poll(0, 60);
+        e.tap(12);
+        e.tap(8);
+        e.expect({0x30, 0x31});
+        e.poll(4, 200);
+        e.workout = false;
+        e.poll(4, 1000);
+        e.poll(0, 500);
+        e.expect({0x30}); // A held workout key cannot become a rear shift.
+        e.poll(8, 30);
+        e.controls = Controls{}; // reconnect while a switch is closed
+        e.poll(8, 1200);
+        assert(e.controls.externalSeen == 0);
+        e.poll(0, 500);
+        e.expect({});
+    }
+    Fixture d;
+    d.controls.shortcuts = true;
+    d.poll(0, 50);
+    d.tap(4);
+    d.tap(4);
+    d.tap(8);
+    d.tap(8);
+    d.poll(0, 400);
+    d.expect({0xe2, 0x40});
+    d.tap(4);
+    d.poll(0, 190);
+    d.poll(4, 150); // second press spans the end of the double-click window
+    d.poll(0, 500);
+    d.expect({0xe2});
+    d.tap(8);
+    d.poll(0, 300);
+    d.expect({2});
+    d.tap(4);
+    d.workout = true;
+    d.poll(0, 400);
+    d.expect({});
     puts("Controls tests passed");
 }

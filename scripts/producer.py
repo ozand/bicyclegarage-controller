@@ -29,7 +29,7 @@ def decode_event(packet):
     if len(packet) != 3 or packet[0] != 1:
         return None
     _, op, value = struct.unpack("<BBb", packet)
-    if ((op in (1, 2) and value in (-1, 1)) or
+    if ((op in (1, 2) and value in (-1, 1)) or (op == 2 and value == 0) or
             (op == 3 and value == 1) or (op == 4 and -100 <= value <= 100)):
         return op, value
     return None
@@ -48,7 +48,7 @@ class Demo:
         if op == 1:
             self.rear = max(0, min(len(REAR) - 1, self.rear + value))
         elif op == 2:
-            self.front = max(0, min(len(FRONT) - 1, self.front + value))
+            self.front = 1 - self.front if value == 0 else max(0, min(len(FRONT) - 1, self.front + value))
         print(("rear", "front", "pass", "steer")[op - 1], value)
 
     def frames(self):

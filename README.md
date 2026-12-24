@@ -24,7 +24,16 @@ G6  (pin 6) ────[ − switch ]────┘
 
 Connect each switch between its signal and the shared ground. **Leave all power pins and BOOT disconnected.** Both inputs use internal pull-ups. For a four-leg switch, use a continuity meter to select two legs that connect only while pressed.
 
-With the bike stationary, connect over BLE and start a ride outside ERG. Select a middle rear sprocket. Press **+** for a smaller sprocket (harder), release, then press **−** for a larger one (easier). Each press shifts once. OpenBikeControl-only hosts get sequential shifts. In workout mode these buttons adjust intensity. The Voice page ignores both external switches. If the screen says **Release G5** or **Release G6** at startup, release both switches. If the message stays on, power off and check for a switch wired across two permanently connected legs.
+With the bike stationary, connect over BLE and start a ride outside ERG. Select a middle rear sprocket. Press **+** for a smaller sprocket (harder), release, then press **−** for a larger one (easier). One tap shifts once after a 260 ms double-tap window. OpenBikeControl-only hosts get sequential shifts.
+
+| External action | During a ride |
+| --- | --- |
+| Hold + or − | Up to five rear shifts, starting after 500 ms |
+| Press both together | Toggle the front ring on a compatible double drivetrain |
+| Double-tap + | Request a pass on a compatible host |
+| Double-tap − | Change camera on a compatible host |
+
+See [shifter timing and compatibility](docs/controls.md#optional-shifters). In workout mode these buttons adjust intensity. The Voice page ignores both external switches. If the screen says **Release G5** or **Release G6** at startup, release both switches. If the message stays on, power off and check for a switch wired across two permanently connected legs.
 
 ## On the StickS3
 
@@ -56,13 +65,13 @@ Independent shifts require a host that supports the [drivetrain extension](docs/
 - [Steering](docs/steering.md). Short turns request a pass by default. Manual steering is a build option. Turn only on a mechanically suitable trainer.
 - [Offline voice shortcuts](docs/voice.md). Enroll two short words locally for Camera and Lap. This experimental feature uses push-to-talk. Enrollment lasts until reboot or reset of the templates.
 - [Independent telemetry and example host](docs/protocol.md). The demo does not need a BicycleGarage installation. BLE data is local and unencrypted. Use a trusted environment. The firmware does not control trainer resistance directly.
-- [Backup and recovery](docs/recovery.md) and [maintenance updates](docs/update.md). Use USB only for development, maintenance or charging. The display dims during inactivity and reduces brightness below or at 10% charge. Battery runtime depends on brightness and connection usage.
+- [Backup and recovery](docs/recovery.md) and [maintenance updates](docs/update.md). Use USB only for development, maintenance or charging. The display dims after 40 seconds without input while waiting or paused. At 10% or less the active display also uses lower brightness. The charge percentage is estimated from battery voltage and may change under load or during charging. The 5 V accessory output is off in this build. Passive buttons need no external power. Bluetooth stays available while dimmed. Use the power button to shut down between rides.
 
 ## Build and test
 
 For the matching Arduino sources, see the [rebuild guide](docs/rebuild.md). Install PlatformIO Core and run `pio run -e sticks3`. Platform, board configuration and M5 libraries are pinned in [platformio.ini](platformio.ini). See [M5Stack hardware documentation](https://docs.m5stack.com/en/core/StickS3) and [OpenBikeControl BLE](https://github.com/OpenBikeControl/openbikecontrol-protocol/blob/main/BLE.md).
 
-Optional build flags are `-DBG_DOUBLE_MS=260`, `-DBG_DIM_SECONDS=40` (0 disables idle dimming) and `-DBG_MANUAL_STEER=1`. To free G5 and G6 for another accessory, remove both `BG_EXTERNAL_*` flags in `platformio.ini` and rebuild.
+Optional build flags are `-DBG_DOUBLE_MS=260`, `-DBG_DIM_SECONDS=40` (0 disables idle dimming) and `-DBG_MANUAL_STEER=1`. Set `-DBG_EXTERNAL_SHORTCUTS=0` for fast single shifts without double taps. To free G5 and G6 for another accessory, remove the `BG_EXTERNAL_UP` and `BG_EXTERNAL_DOWN` flags in `platformio.ini` and rebuild.
 
 Run the portable tests with a C++11 compiler from the project root.
 

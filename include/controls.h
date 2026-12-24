@@ -2,20 +2,33 @@
 
 #include <stdint.h>
 
-// Poll logical pressed states. Events are one-shot, never repeated while held.
+// Built-in gestures are one-shot. Only external rear shifts can repeat.
 struct Controls {
+    enum : uint8_t { ToggleFront = 0xe4 };
     uint16_t doubleMs = 260;
+#if defined(BG_EXTERNAL_SHORTCUTS) && BG_EXTERNAL_SHORTCUTS
+    bool shortcuts = true;
+#else
+    bool shortcuts = false;
+#endif
 
     // A held shifter must not fire on connection or block the built-in keys.
     bool externalReady = false;
+    uint8_t externalSeen = 0; // Debounced G5/G6 input mask since the last reset.
 
     uint8_t update(uint32_t now, bool face, bool side, bool workout, bool paused,
                    bool extUp = false, bool extDown = false) {
         const uint8_t keys = builtIn.read(now, face, side);
         if (!extUp && !extDown) externalReady = true;
         const uint8_t extra = externalReady ? external.read(now, extUp, extDown) : 0;
-        const bool extraPress = extra && !lastExtra;
-        lastExtra = extra;
+        externalSeen |= extra;
+        // Built-in gestures and mode changes cancel a held or pending shifter.
+        const bool blocked = keys || held || pending || workout != lastWorkout;
+        if (blocked) {
+            shifter = Shifter{};
+            external = Pair{};
+            externalReady = !extUp && !extDown;
+        }
 
         if (workout != lastWorkout) {
             lastWorkout = workout;
@@ -69,9 +82,8 @@ struct Controls {
             action = click(pending, false, workout, paused);
             pending = 0;
         }
-        if (!action && !held && !pending && extraPress && extra != 3)
-            action = click(1, extra == 2, workout, paused);
-        return action;
+        if (blocked || !externalReady) return action;
+        return shifter.read(now, extra, workout, shortcuts && !workout, doubleMs);
     }
 
 private:
@@ -90,7 +102,62 @@ private:
         }
     } builtIn, external;
 
-    uint8_t held = 0, pending = 0, lastExtra = 0;
+    struct Shifter {
+        enum : uint8_t { MaxShifts = 5 };
+        uint8_t key = 0, count = 0, waiting = 0;
+        uint32_t start = 0, last = 0, released = 0;
+
+        uint8_t read(uint32_t now, uint8_t input, bool workout, bool shortcuts, uint16_t window) {
+            if (waiting && ((!key && now - released >= window) || (input && input != waiting))) {
+                const uint8_t single = waiting;
+                waiting = 0;
+                return single;
+            }
+            if (!key && input) {
+                key = input;
+                start = now;
+            }
+            if (!key) return 0;
+            if (input == 3 && !count) {
+                // Consume both releases even if one finger comes off first.
+                waiting = 0;
+                count = MaxShifts;
+                key = 3;
+                return workout ? 0 : ToggleFront;
+            }
+            if (!input) {
+                const uint8_t single = key;
+                key = 0;
+                if (count) {
+                    count = 0;
+                    return 0;
+                }
+                if (!shortcuts) return click(1, single == 2, workout, false);
+                if (waiting) {
+                    waiting = 0;
+                    return single == 1 ? 0xe2 : 0x40;
+                }
+                waiting = single;
+                released = now;
+                return 0;
+            }
+            if (input != key) {
+                count = MaxShifts; // No more actions until both contacts open.
+                return 0;
+            }
+            if (!count) {
+                if (now - start < (shortcuts ? 500u : 80u)) return 0;
+                waiting = 0;
+            } else if (workout || count >= MaxShifts || now - start < 500 || now - last < 220) {
+                return 0;
+            }
+            last = now;
+            ++count;
+            return click(1, key == 2, workout, false);
+        }
+    } shifter;
+
+    uint8_t held = 0, pending = 0;
     uint32_t started = 0, ended = 0;
     bool second = false, consumed = false, lastWorkout = false;
 

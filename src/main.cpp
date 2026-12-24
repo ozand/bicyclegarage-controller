@@ -42,6 +42,11 @@ static void sendAction(uint8_t a) {
     if (a==0xe1) { steering.reset(); show("Hold still"); return; }
     if (a==0xe3) { workout=!workout; show(workout?"Workout":"Ride mode");return; }
     if (!connected) { show("Connect BLE"); return; }
+    if (a==Controls::ToggleFront) {
+        if (ride.erg) { show("ERG active");return; }
+        show(event(2,0)?"Toggle front":"No extension");
+        return;
+    }
     if (a==0xe2) { show(event(3,1)?"Pass":"No extension");return; }
     if (a==1 || a==2 || a==0x11 || a==0x12) {
         const bool front=a>2, harder=a&1;
@@ -69,6 +74,8 @@ static void sendAction(uint8_t a) {
 void setup() {
     auto cfg=M5.config();
     cfg.internal_spk=false; cfg.internal_mic=true; cfg.internal_imu=true;
+    // Passive Hat2 switches use the ESP32 pull-ups, not the accessory boost rail.
+    cfg.output_power=false;
     M5.begin(cfg);
     displayBegin();
     for (int pin : {BG_EXTERNAL_UP,BG_EXTERNAL_DOWN}) if(pin>=0) pinMode(pin,INPUT_PULLUP);
@@ -92,14 +99,22 @@ void loop() {
     const bool face=M5.BtnA.isPressed(),side=M5.BtnB.isPressed();
     const bool up=BG_EXTERNAL_UP>=0 && !digitalRead(BG_EXTERNAL_UP);
     const bool down=BG_EXTERNAL_DOWN>=0 && !digitalRead(BG_EXTERNAL_DOWN);
-    if(face||side||up||down) activity=now;
+    static uint8_t previousButtons=0;
+    const uint8_t buttons=face | (side<<1) | (up<<2) | (down<<3);
+    if(buttons!=previousButtons) { activity=now; previousButtons=buttons; }
+    static bool riding=false;
+    if (riding!=(ride.active && !ride.paused)) {
+        riding=ride.active && !ride.paused;
+        activity=now;
+    }
     if (!face && !side) armed=true;
     keys.doubleMs=BG_DOUBLE_MS;
     const char* hint="";
     uint8_t voice=voiceUpdate(page==3 && armed,face,side,hint);
     if (armed) sendAction(page==3?voice:keys.update(now,face,side,workout||ride.erg,ride.paused,up,down));
     static uint32_t imuAt=0,paintAt=0,battAt=0;
-    if (connected && now-imuAt>=10 && page!=3 && armed) {
+    const bool dim=BG_DIM_SECONDS>0 && !riding && now-activity>=BG_DIM_SECONDS*1000u;
+    if (connected && now-imuAt>=(dim?40u:10u) && page!=3 && armed) {
         imuAt=now;
         float ax,ay,az,gx,gy,gz;
         if(M5.Imu.getAccel(&ax,&ay,&az)&&M5.Imu.getGyro(&gx,&gy,&gz)){
@@ -111,22 +126,28 @@ void loop() {
                 radioValue(0x1b,uint8_t(128+cmd*40/100));
         }
     }
+    static bool charging=false;
     if (!battAt || now-battAt>10000) {
+        charging=M5.Power.isCharging();
         battAt=now;battery=M5.Power.getBatteryLevel();
     }
-    if(now-paintAt>=200) {
+    static int brightness=-1;
+    const bool low=battery>=0 && battery<=10;
+    const int light=dim?12:low?45:105;
+    if(now-paintAt>=(dim?1000u:200u) || brightness!=light) {
         paintAt=now;
-        const bool low=battery>=0 && battery<=10;
-        const bool dim=BG_DIM_SECONDS>0 && now-activity>BG_DIM_SECONDS*1000u && !ride.active;
-        M5.Display.setBrightness(dim?18:low?52:145);
+        if (brightness!=light) {
+            M5.Display.setBrightness(light);
+            brightness=light;
+        }
         const bool waiting = !keys.externalReady && (up || down);
         const char* msg=page==3?hint:waiting?(up && down?"Release G5+G6":up?"Release G5":"Release G6"):
-            now-noticeAt<1300 && *notice?notice:low?"Low battery":
+            now-noticeAt<1300 && *notice?notice:charging&&!riding?"Charging":low?"Low battery":
             connected&&!ride.linked?"OBC only":connected&&!ride.active?"Ready":"";
         displayRide(ride,page,connected,battery,workout||ride.erg,msg);
         if(connected) radioStatus(ride.linked | (ride.active<<1) | (steering.ready<<2) |
            ((M5.Display.width()==240 && M5.Display.height()==135)<<3) | (ride.details<<4) |
-           (M5.Mic.isEnabled()<<5),page,battery,ride.gear,ride.front,ride.rear);
+           (M5.Mic.isEnabled()<<5) | (keys.externalSeen<<6),page,battery,ride.gear,ride.front,ride.rear);
     }
-    delay(5);
+    delay(dim && page!=3 ? 10 : 5);
 }

@@ -46,11 +46,11 @@ Each notification has three bytes, `[version=1, opcode, signed int8 value]`. Ign
 | Opcode | Action | Value |
 | --- | --- | --- |
 | 1 | Shift rear cog | +1 harder (smaller cog), −1 easier (larger cog) |
-| 2 | Shift front chainring | +1 harder (larger ring), −1 easier (smaller ring) |
+| 2 | Shift front chainring | +1 harder (larger ring), −1 easier (smaller ring), 0 toggle on a double crankset |
 | 3 | Request pass | 1, use the application's permitted side |
 | 4 | Manual steering | −100 left through 0 centered to +100 right |
 
-For instance, `01 02 ff` requests an easier front chainring. Steering is an absolute command. Expire it after one second without an update. Shifts and passes are one-shot events. Do not replay them after reconnecting.
+Use `01 02 00` only for a host with double-chainring toggle support. Older hosts ignore this event. For instance, `01 02 ff` requests an easier front chainring. Steering is an absolute command. Expire it after one second without an update. Shifts and passes are one-shot events. Do not replay them after reconnecting.
 
 ## Independent simulator
 
@@ -69,4 +69,4 @@ Compile `tests/telemetry.cpp` with the include directory on the compiler search 
 
 ## Optional diagnostics
 
-Read characteristic `74e40003-aa41-4af6-94fa-3e22de5a7110` for seven bytes. These are version (1), flags, page (0-3), battery percent, gear number, front teeth and rear teeth. A value of 255 means unknown for the last four fields. Bits 0-5 indicate fresh base telemetry, active ride, IMU calibrated, 240x135 display dimensions, fresh details and microphone support. Microphone support does not mean recording is active. No host must read this field to operate the controller.
+Read characteristic `74e40003-aa41-4af6-94fa-3e22de5a7110` for seven bytes. These are version (1), flags, page (0-3), battery percent, gear number, front teeth and rear teeth. A value of 255 means unknown for the last four fields. Bits 0-5 indicate fresh base telemetry, active ride, IMU calibrated, 240x135 display dimensions, fresh details and microphone support. Bits 6 and 7 indicate a debounced G5 and G6 press respectively since connection or page change. A switch already held at connection must be released first. Microphone support does not mean recording is active. No host must read this field to operate the controller.
