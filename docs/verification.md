@@ -12,6 +12,12 @@ On Fedora 45, Bleak 3.1.0 discovered **BG StickS3**. The test in `scripts/smoke.
 
 The four portable C++ test programs passed with MSVC /W4 /WX. They exercise single and double clicks, ERG actions, unwired inputs, vibration and drift rejection, turn detection, telemetry expiry and local voice matching. Desktop integration in BicycleGarage passed 635 tests with 7 ignored. Coverage includes all 24 combinations on the compact 2×12 setup.
 
+## Native ride on Fedora
+
+The first simulator run rendered the course but BlueZ aborted the BLE connection. Two independent Bleak sessions subsequently passed. Two further launches of BicycleGarage connected in 1019 ms and 155 ms. The latter used the installed desktop executable without a separate scanner. Both produced status bytes [1,63,0,100,16,50,17] on repeated reads from the physical controller during the ride. The first successful run rendered 1,848 frames. This establishes live telemetry with a simulated trainer. It does not establish a connection success rate or resolve the initial radio abort.
+
+The test used an isolated profile. No physical click was recorded during the demo. Button gestures, steering and voice recognition have software coverage only. The firmware maintenance window opened under GTK on Fedora.
+
 ## On-bike checks
 
 The controller can run without USB data. Check unplugged runtime, display legibility and microphone sensitivity on the intended bike. Calibrate at rest and test turns while the trainer is stationary. External switches were intentionally left unwired. A successful GATT write alone does not demonstrate a button click or handling under real trainer load.
