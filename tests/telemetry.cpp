@@ -1,0 +1,57 @@
+#include "telemetry.h"
+#include <assert.h>
+#include <stdio.h>
+
+// Frozen wire examples from python scripts/producer.py. The independent sender
+// and firmware must agree on field order, sign, units and missing values.
+int main() {
+    uint8_t base[20] = {1,1,1,0,13,0,20,0,50,0,20,0,187,0,82,0,148,0,224,255};
+    uint8_t extra[20] = {1,2,0,0,128,12,22,1,84,0,24,0,3,0,8,0,24,0,0,128};
+    Telemetry t;
+    // OpenBikeControl clients do not write extension packets.
+    t.expire(8000);
+    assert(!t.linked && !t.active && t.gear == Telemetry::missing);
+    assert(!t.receive(extra, sizeof extra, 8100));
+    assert(!t.receive(base, 19, 8100));
+    assert(!t.receive(base, 21, 8100));
+    assert(t.receive(base, sizeof base, 8200));
+    assert(t.linked && t.active && !t.erg && !t.paused && !t.details);
+    assert(t.gear == 13 && t.gears == 20 && t.front == 50 && t.rear == 20);
+    assert(t.power == 187 && t.cadence == 82 && t.hr == 148 && t.grade10 == -32);
+    assert(t.receive(extra, sizeof extra, 8300));
+    assert(t.details && t.climbM == 3200 && t.ascentM == 278 && t.nextGrade10 == 84);
+    assert(t.draft == 24 && t.position == 3 && t.groupSize == 8 && t.gap10 == 24);
+
+    for (unsigned i = 0; i < 4; ++i) {
+        const uint8_t saved = base[i];
+        base[i] = 255;
+        assert(!t.receive(base, sizeof base, 9000));
+        assert(t.last == 8200 && t.active && t.gear == 13);
+        base[i] = saved;
+    }
+
+    base[2] = 7;
+    base[14] = 0;
+    base[15] = 128;
+    assert(t.receive(base, sizeof base, 9800));
+    assert(t.paused && t.erg && t.cadence == Telemetry::missing);
+    t.expire(11300);
+    assert(t.details);
+    t.expire(11301);
+    assert(t.linked && t.gear == 13 && !t.details && t.climbM == Telemetry::missing);
+    t.expire(12801);
+    assert(!t.linked && !t.active && t.front == Telemetry::missing);
+
+    assert(t.receive(base, sizeof base, UINT32_MAX - 100));
+    t.expire(50);
+    assert(t.linked);
+    extra[16] = 232;
+    extra[17] = 255;
+    assert(t.receive(extra, sizeof extra, 50));
+    assert(t.gap10 == -24);
+    base[2] = 0;
+    assert(t.receive(base, sizeof base, 100));
+    assert(t.linked && !t.active && !t.details && t.power == Telemetry::missing);
+    assert(!t.receive(extra, sizeof extra, 120));
+    puts("Telemetry tests passed");
+}
