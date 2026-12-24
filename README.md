@@ -2,6 +2,21 @@
 
 A Bluetooth LE remote for the M5StickS3 (K150). Use it on battery with an OpenBikeControl host. A separate, versioned GATT service lets any host report ride data and handle front and rear shifts, passing and steering. No account, Wi-Fi, cloud service or USB connection to the riding computer is required.
 
+## On the StickS3
+
+Hold the face button to cycle through **Ride → Climb → Group → Voice**. Pairing appears before connection. ERG changes the controls on the Ride page.
+
+| Display | What to look for |
+| --- | --- |
+| ![Pair via BLE with an amber indicator](docs/screenshots/pair.png) | **Pairing** — Select **BG StickS3** in your cycling app. The amber dot turns green when Bluetooth connects. The upper right shows battery charge. |
+| ![Ride showing gear 16 of 22 and 50 and 17 teeth](docs/screenshots/ride.png) | **Ride** — The host confirms gear **16/22**, a 50-tooth chainring and a 17-tooth rear sprocket. The bottom row shows power, cadence, heart rate and road grade. |
+| ![Climb with 850 metres to the top and 58 metres of ascent left](docs/screenshots/climb.png) | **Climb** — There are **850 m** of road left to the summit and **58 m** of elevation to gain. Compare the upcoming **7.6%** grade with the current **4.2%** below. |
+| ![Group showing 24 percent draft, third of eight, and a 2.4 metre gap](docs/screenshots/group.png) | **Group** — See the drafting benefit reported by the host, your position in the group and the gap in metres. Here you are **3rd of 8**. |
+| ![Voice prompting the rider to train the Camera shortcut](docs/screenshots/voice.png) | **Voice** — Hold the face button, wait for **Speak now**, then say “camera”. Repeat for “lap”. [Voice training](docs/voice.md) runs locally and resets on reboot. |
+| ![ERG workout mode with the drivetrain still visible](docs/screenshots/erg.png) | **ERG** — The top label changes to **ERG**. The face button now adjusts workout intensity. Use the side button to pause or resume with one click, or skip an interval with two. [All controls](docs/controls.md) |
+
+These 240 × 135 screenshots come from the [firmware display code](src/display.cpp) rendered with M5GFX on a computer using sample telemetry. Missing readings appear as `--`.
+
 ## Start a ride
 
 1. Turn the controller on and keep it still for one second after connecting. Select **BG StickS3** in the cycling app's Bluetooth device list. Only one host should control a ride at a time.
