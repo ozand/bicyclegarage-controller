@@ -24,7 +24,7 @@ G6  (pin 6) ────[ − switch ]────┘
 
 Connect each switch between its signal and the shared ground. **Leave all power pins and BOOT disconnected.** Both inputs use internal pull-ups. For a four-leg switch, use a continuity meter to select two legs that connect only while pressed.
 
-With the bike stationary, connect over BLE and start a ride outside ERG. Select a middle rear sprocket. Press **+** for a smaller sprocket (harder), release, then press **−** for a larger one (easier). Each press shifts once. OpenBikeControl-only hosts get sequential shifts. In workout mode these buttons adjust intensity. The Voice page ignores both external switches.
+With the bike stationary, connect over BLE and start a ride outside ERG. Select a middle rear sprocket. Press **+** for a smaller sprocket (harder), release, then press **−** for a larger one (easier). Each press shifts once. OpenBikeControl-only hosts get sequential shifts. In workout mode these buttons adjust intensity. The Voice page ignores both external switches. If the screen says **Release G5** or **Release G6** at startup, release both switches. If the message stays on, power off and check for a switch wired across two permanently connected legs.
 
 ## On the StickS3
 

@@ -93,7 +93,7 @@ void loop() {
     const bool up=BG_EXTERNAL_UP>=0 && !digitalRead(BG_EXTERNAL_UP);
     const bool down=BG_EXTERNAL_DOWN>=0 && !digitalRead(BG_EXTERNAL_DOWN);
     if(face||side||up||down) activity=now;
-    else armed=true;
+    if (!face && !side) armed=true;
     keys.doubleMs=BG_DOUBLE_MS;
     const char* hint="";
     uint8_t voice=voiceUpdate(page==3 && armed,face,side,hint);
@@ -119,7 +119,9 @@ void loop() {
         const bool low=battery>=0 && battery<=10;
         const bool dim=BG_DIM_SECONDS>0 && now-activity>BG_DIM_SECONDS*1000u && !ride.active;
         M5.Display.setBrightness(dim?18:low?52:145);
-        const char* msg=page==3?hint:now-noticeAt<1300 && *notice?notice:low?"Low battery":
+        const bool waiting = !keys.externalReady && (up || down);
+        const char* msg=page==3?hint:waiting?(up && down?"Release G5+G6":up?"Release G5":"Release G6"):
+            now-noticeAt<1300 && *notice?notice:low?"Low battery":
             connected&&!ride.linked?"OBC only":connected&&!ride.active?"Ready":"";
         displayRide(ride,page,connected,battery,workout||ride.erg,msg);
         if(connected) radioStatus(ride.linked | (ride.active<<1) | (steering.ready<<2) |

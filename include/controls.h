@@ -6,10 +6,14 @@
 struct Controls {
     uint16_t doubleMs = 260;
 
+    // A held shifter must not fire on connection or block the built-in keys.
+    bool externalReady = false;
+
     uint8_t update(uint32_t now, bool face, bool side, bool workout, bool paused,
                    bool extUp = false, bool extDown = false) {
         const uint8_t keys = builtIn.read(now, face, side);
-        const uint8_t extra = external.read(now, extUp, extDown);
+        if (!extUp && !extDown) externalReady = true;
+        const uint8_t extra = externalReady ? external.read(now, extUp, extDown) : 0;
         const bool extraPress = extra && !lastExtra;
         lastExtra = extra;
 

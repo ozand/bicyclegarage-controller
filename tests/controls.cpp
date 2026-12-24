@@ -30,6 +30,15 @@ struct Fixture {
 };
 
 int main() {
+    Fixture startup;
+    startup.poll(4, 1000);
+    startup.poll(5, 80);
+    startup.poll(4, 350);
+    startup.expect({1}); // Built-in shift only, no shift from the held input.
+    startup.poll(0, 60);
+    startup.tap(8);
+    startup.tap(4);
+    startup.expect({2, 1});
     Fixture f;
     for (int i = 0; i < 10; ++i) {
         f.poll(1, 10);
