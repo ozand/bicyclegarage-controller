@@ -51,7 +51,7 @@ Older hosts without mode support can still use the local workout button layout. 
 
 ## On the StickS3
 
-Hold the face button to cycle through **Ride → Climb → Group → Voice**. Pairing appears before connection. The screenshots below include earlier hosts that report gears without target watts.
+Hold the face button to cycle through **Ride → Climb → Group → Voice**. Pairing appears before connection.
 
 | Display | What to look for |
 | --- | --- |
@@ -60,7 +60,7 @@ Hold the face button to cycle through **Ride → Climb → Group → Voice**. Pa
 | ![Climb with 850 metres to the top and 58 metres of ascent left](docs/screenshots/climb.png) | **Climb** — There are **850 m** of road left to the summit and **58 m** of elevation to gain. Compare the upcoming **7.6%** grade with the current **4.2%** below. |
 | ![Group showing 24 percent draft, third of eight, and a 2.4 metre gap](docs/screenshots/group.png) | **Group** — See the drafting benefit reported by the host, your position in the group and the gap in metres. Here you are **3rd of 8**. |
 | ![Voice prompting the rider to train the Camera shortcut](docs/screenshots/voice.png) | **Voice** — Hold the face button, wait for **Speak now**, then say “camera”. Repeat for “lap”. [Voice training](docs/voice.md) runs locally and resets on reboot. |
-| ![ERG workout mode with the drivetrain still visible](docs/screenshots/erg.png) | **Legacy ERG display** — This older host sends the ERG flag alone. With target telemetry the large panel shows target watts in place of the gears. [All controls](docs/controls.md) |
+| ![ERG showing 160 W target and 157 W measured](docs/screenshots/erg.png) | **ERG** — The target is **160 W**. The first reading below is the measured **157 W**. Press G5 to request 170 W or G6 to request 150 W. [All controls](docs/controls.md) |
 
 These 240 × 135 screenshots come from the [firmware display code](src/display.cpp) rendered with M5GFX on a computer using sample telemetry. Missing readings appear as `--`.
 
