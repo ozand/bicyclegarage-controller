@@ -1,14 +1,24 @@
 # BicycleGarage Controller
 
-A Bluetooth LE remote for the M5StickS3 (K150). Use it on battery with an OpenBikeControl host. A separate, versioned GATT service lets any host report ride data and handle front and rear shifts, passing and steering. No account, Wi-Fi, cloud service or USB connection to the riding computer is required.
+Turn an **M5StickS3 (K150)** into a battery-powered Bluetooth LE cycling remote. Shift virtual gears in **SIM**, adjust a power target in **ERG** and watch live ride data on the handlebar. The cycling app controls the trainer. The StickS3 sends button events and displays the readings the app returns.
+
+| SIM · virtual drivetrain | ERG · free ride |
+| --- | --- |
+| ![SIM, virtual gear 16 of 22, 50 by 17 teeth](docs/screenshots/ride.png) | ![ERG active, 160 W target and 157 W measured](docs/screenshots/erg.png) |
+| **GEAR** ranks the available ratios. **FRONT** and **REAR** show the virtual tooth counts. | **TARGET POWER** is the requested load. **WATTS** below is measured power. |
+
+[Start a ride](#start-a-ride) · [Wire external shifters](#wire-two-hat2-bus-shifters) · [Switch modes](#switch-sim-and-erg) · [Screen guide](#on-the-sticks3)
 
 ## Install on M5StickS3 (K150)
 
-[Download the firmware](https://github.com/ozand/bicyclegarage-controller/releases/latest) and follow the [Linux installation guide](docs/install.md). The firmware ZIP includes the four images and local tools. No compiler is required. Save a private backup before writing to the board.
+- **For the screens and controls shown here**, [build the current firmware](#build-and-test) and follow the [update guide](docs/update.md). Save a private backup before flashing.
+- **For the original prebuilt firmware**, [download v0.1.0](https://github.com/ozand/bicyclegarage-controller/releases/tag/v0.1.0) and follow the [Linux installation guide](docs/install.md). This ZIP has G5 and G6 disabled.
+
+An OpenBikeControl host can use the basic buttons. Independent front and rear shifts, mode changes and live readings require compatible [host extensions](docs/protocol.md). No account, Wi-Fi or USB connection to the riding computer is required.
 
 ## Wire two Hat2-Bus shifters
 
-The current `sticks3` source build enables **G5 (+)** and **G6 (−)**. The original **v0.1.0 ZIP** has these inputs disabled. For external switches, [build from this branch](#build-and-test) and follow the [update guide](docs/update.md). The built-in buttons still work with nothing attached.
+The current `sticks3` build enables **G5 (+)** and **G6 (−)**. The built-in buttons still work without external switches.
 
 Power off the StickS3 and unplug USB before wiring. Use two normally open momentary switches. Match the labels on the back of the K150 to the [Hat2-Bus pin map](https://docs.m5stack.com/en/core/StickS3). The diagram follows the printed legend with the connector at the top.
 
@@ -50,25 +60,26 @@ Older hosts without mode support can still use the local workout button layout. 
 
 ## On the StickS3
 
-Hold the face button to cycle through **Ride → Climb → Group → Voice**. Pairing appears before connection.
+Hold the face button to cycle through **Ride → Climb → Group → Voice**. The [SIM and ERG examples above](#bicyclegarage-controller) show the two free-ride layouts. Climb and Group keep the current mode and any confirmed ERG target in the header.
 
 | Display | What to look for |
 | --- | --- |
-| ![Pair via BLE with an amber indicator](docs/screenshots/pair.png) | **Pairing** — Select **BG StickS3** in your cycling app. The amber dot turns green when Bluetooth connects. The upper right shows battery charge. |
-| ![Ride showing gear 16 of 22 and 50 and 17 teeth](docs/screenshots/ride.png) | **Ride** — Current firmware shows **SIM** during simulation. The host confirms gear **16/22**, a 50-tooth chainring and a 17-tooth rear sprocket. The bottom row shows power, cadence, heart rate and road grade. |
-| ![Climb with 850 metres to the top and 58 metres of ascent left](docs/screenshots/climb.png) | **Climb** — There are **850 m** of road left to the summit and **58 m** of elevation to gain. Compare the upcoming **7.6%** grade with the current **4.2%** below. |
-| ![Group showing 24 percent draft, third of eight, and a 2.4 metre gap](docs/screenshots/group.png) | **Group** — See the drafting benefit reported by the host, your position in the group and the gap in metres. Here you are **3rd of 8**. |
+| ![Pair via BLE with an amber indicator](docs/screenshots/pair.png) | **Pairing** — Select **BG StickS3** in the cycling app. The amber dot turns green when connected. The top right shows estimated battery charge. |
+| ![SIM after G5, gear 18 of 22, 50 by 15 teeth](docs/screenshots/shift.png) | **One rear shift** — From 50×17, tap G5 once to reach 50×15 on this example cassette. **16/22 → 18/22** is one shift. The intermediate ratio belongs to the other chainring. |
+| ![Structured workout with a 180 W target and 178 W measured](docs/screenshots/workout.png) | **Workout** — The host sets the interval target. G5 and G6 adjust workout intensity in five percentage point steps. |
+| ![Climb in SIM with 850 metres to the top and 58 metres of ascent left](docs/screenshots/climb.png) | **Climb** — **850 m** to the summit, **58 m** still to climb. Compare the next **7.6%** grade with the current **4.2%** below. |
+| ![Group with a 160 W ERG target, 24 percent draft and a 2.4 metre gap](docs/screenshots/group.png) | **Group** — The host reports **24%** draft, position **3 of 8** and a **2.4 m** gap. The target stays visible above. |
 | ![Voice prompting the rider to train the Camera shortcut](docs/screenshots/voice.png) | **Voice** — Hold the face button, wait for **Speak now**, then say “camera”. Repeat for “lap”. [Voice training](docs/voice.md) runs locally and resets on reboot. |
-| ![ERG showing 160 W target and 157 W measured](docs/screenshots/erg.png) | **ERG** — The target is **160 W**. The first reading below is the measured **157 W**. Press G5 to request 170 W or G6 to request 150 W. [All controls](docs/controls.md) |
 
 These 240 × 135 screenshots come from the [firmware display code](src/display.cpp) rendered with M5GFX on a computer using sample telemetry. Missing readings appear as `--`.
 
 ## Start a ride
 
 1. Turn the controller on and keep it still for one second after connecting. Select **BG StickS3** in the cycling app's Bluetooth device list. Only one host should control a ride at a time.
-2. In BicycleGarage, select virtual gears and the actual cassette and chainrings. Start a ride outside ERG to use individual shifts. Allow the first telemetry update to arrive.
-3. Click the face key once for a smaller rear sprocket, twice for a larger one. Click the side key once for the big ring, twice for the small ring. Power remains a system button.
-4. Hold the face key to cycle **Ride → Climb → Group → Voice**. Hold the side key to leave Voice. On the other pages, hold the side key with the handlebar centered to recalibrate.
+2. In BicycleGarage, open **Settings → General → Gears → Virtual gears**. Choose the number of rear sprockets. For a 12-speed double, try the seventh sprocket counting from the smallest and the small front ring. Enter the actual tooth counts, for example **20 rear** and **34 front**. The seventh sprocket varies by cassette.
+3. Leave the chain on that physical pair. Start a free ride in **SIM** and wait for telemetry. The remote shows the **virtual** pair, so it may read **50×17** while the bike stays on **34×20**.
+4. Click the face key once for a smaller rear sprocket, twice for a larger one. Click the side key once for the big ring, twice for the small ring. Power remains a system button.
+5. Hold the face key to cycle **Ride → Climb → Group → Voice**. Hold the side key to leave Voice. On the other pages, hold the side key with the handlebar centered to recalibrate.
 
 Independent shifts require a host that supports the [drivetrain extension](docs/protocol.md). Older hosts can use standard sequential shift buttons. The side key sends absolute chainring selection to compatible OBC hosts. Without an active extension, the device cannot infer the selected gear from button presses. Missing numbers appear as dashes.
 
