@@ -7,7 +7,19 @@ Turn an **M5StickS3 (K150)** into a battery-powered Bluetooth LE cycling remote.
 | ![SIM, virtual gear 16 of 22, 50 by 17 teeth](docs/screenshots/ride.png) | ![ERG active, 160 W target and 157 W measured](docs/screenshots/erg.png) |
 | **GEAR** ranks the available ratios. **FRONT** and **REAR** show the virtual tooth counts. | **TARGET POWER** is the requested load. **WATTS** below is measured power. |
 
-[Start a ride](#start-a-ride) · [Wire external shifters](#wire-two-hat2-bus-shifters) · [Switch modes](#switch-sim-and-erg) · [Screen guide](#on-the-sticks3)
+[On the bike](#on-the-bike) · [Start a ride](#start-a-ride) · [Wire external shifters](#wire-two-hat2-bus-shifters) · [Switch modes](#switch-sim-and-erg) · [Screen guide](#on-the-sticks3)
+
+## On the bike
+
+The StickS3 sits above the stem, with a small push button on each brake hood. The wires run from the buttons to the controller. The controller talks to the cycling app over Bluetooth LE.
+
+| Rider’s view | SIM display |
+| --- | --- |
+| [![Drop bars with a StickS3 between the hoods and a laptop running BicycleGarage](docs/photos/cockpit.jpg)](docs/photos/cockpit.jpg) | [![Mounted StickS3 showing BLE linked and virtual gear 17 of 22](docs/photos/sim-display.jpg)](docs/photos/sim-display.jpg) |
+| The two blue buttons sit within thumb reach. | **34 × 11** is the virtual gear selected in the app. |
+| **External switch** | **Controller mount** |
+| [![Blue tactile switch taped to the inside of a brake hood with two wires](docs/photos/hood-switch.jpg)](docs/photos/hood-switch.jpg) | [![StickS3 lifted off the mount to show the retaining clips and attached switch leads](docs/photos/mount.jpg)](docs/photos/mount.jpg) |
+| A close-up of the temporary switch placement. See the [wiring diagram](#wire-two-hat2-bus-shifters). | The controller lifts off the mount with the switch leads still attached. |
 
 ## Install on M5StickS3 (K150)
 
