@@ -204,5 +204,23 @@ int main() {
     mode.poll(3, 900);
     mode.poll(0, 300);
     mode.expect({0x30, 0x31, 0xe3});
+    for (int first : {1, 2}) {
+        Fixture stagger;
+        stagger.poll(0, 100);
+        stagger.poll(first, 180);
+        stagger.poll(3, 780);
+        stagger.poll(first, 180);
+        stagger.poll(0, 300);
+        stagger.expect({0xe3}); // no pass, page change, calibration or shift
+    }
+    Fixture rapid;
+    rapid.poll(0, 100);
+    rapid.tap(4);
+    rapid.tap(4);
+    rapid.tap(8);
+    rapid.tap(8);
+    rapid.poll(0, 300);
+    if (rapid.controls.shortcuts) rapid.expect({0xe2, 0x40});
+    else rapid.expect({1, 1, 2, 2});
     puts("Controls tests passed");
 }

@@ -15,7 +15,13 @@ struct Telemetry {
     // trainer mode change from a local gesture or an unpaired details packet.
     enum { workoutSim = -32767 };
     int trainer=missing;
-    bool managed=false;
+    bool managed=false, seenBase=false;
+    bool legacyKeys() const { return !managed && (!seenBase || (active && details)); }
+    int requestedMode=-1;
+    uint32_t requestedAt=0;
+    bool confirmed() const {
+        return requestedMode>=0 && requestedMode==int(erg) && modeRequest()>=0;
+    }
     bool structured() const { return trainer!=missing && trainer<0; }
     int targetWatts() const {
         return !erg || trainer==missing ? missing : trainer<0 ? -trainer : trainer;
@@ -27,6 +33,7 @@ struct Telemetry {
         const bool keep=managed; // A telemetry timeout is not a BLE disconnect.
         *this=Telemetry{};
         managed=keep;
+        seenBase=true;
     }
 
     static int value(const uint8_t* b) { return int16_t(uint16_t(b[0]) | uint16_t(b[1]) << 8); }
@@ -42,7 +49,7 @@ struct Telemetry {
                 gear=x[0]; gears=x[1]; front=x[2]; rear=x[3];
                 power=x[4]; cadence=x[5]; hr=x[6]; grade10=x[7];
             }
-            linked=true; last=now;
+            linked=seenBase=true; last=now;
         } else if (b[1]==2 && active && linked) {
             // Older senders repeated base flags and left offset 18 missing.
             const int v=x[7];

@@ -24,20 +24,19 @@ G6  (pin 6) ────[ − switch ]────┘
 
 Connect each switch between its signal and the shared ground. **Leave all power pins and BOOT disconnected.** Both inputs use internal pull-ups. For a four-leg switch, use a continuity meter to select two legs that connect only while pressed.
 
-With the bike stationary, connect over BLE and start a ride outside ERG. Select a middle rear sprocket. Press **+** for a smaller sprocket (harder), release, then press **−** for a larger one (easier). One tap shifts once after a 260 ms double-tap window. OpenBikeControl-only hosts get sequential shifts.
+With the bike stationary, connect over BLE and start a ride outside ERG. Select a middle rear sprocket. Press **+** for a smaller sprocket (harder), release, then press **−** for a larger one (easier). One tap shifts on release or after 80 ms, whichever comes first after debouncing. Two quick taps shift twice. OpenBikeControl-only hosts get sequential shifts.
 
 | External action | SIM with virtual gears |
 | --- | --- |
-| Hold + or − | Up to five rear shifts, starting after 500 ms |
+| Hold + or − | Up to five rear shifts, with repeats starting at 500 ms |
 | Press both together | Toggle the front ring on a compatible double drivetrain |
-| Double-tap + | Request a pass on a compatible host |
-| Double-tap − | Change camera on a compatible host |
+| Double-tap + or − | Shift twice in the same direction |
 
 See [shifter timing and compatibility](docs/controls.md#optional-shifters). The Voice page ignores both external switches. If the screen says **Release G5** or **Release G6** at startup, release both switches. If the message stays on, power off and check for a switch wired across two permanently connected legs.
 
 ## Switch SIM and ERG
 
-During a free ride with a compatible host, hold the **face and side buttons** together for **650 ms** on Ride, Climb or Group. Release them and check the Ride page. **Mode requested** only means the request was sent. Wait for the host to confirm the new mode. Repeat to go back. The two external switches together still control the front ring in SIM.
+During a free ride with a compatible host, hold the **face and side buttons** together on Ride, Climb or Group. Hold for **650 ms** from the second press, then release both. **Request ERG** or **Request SIM** means the controller has sent a request. Once the host confirms, the display returns to Ride with **ERG active** and the target watts or **SIM active** and the gear. If **No confirmation** appears, check the host before retrying. Repeat to go back. The two external switches together still control the front ring in SIM.
 
 | Mode shown on Ride | G5 (+) | G6 (−) | Main readout |
 | --- | --- | --- | --- |
@@ -75,7 +74,7 @@ Independent shifts require a host that supports the [drivetrain extension](docs/
 
 ## Features and limits
 
-- [Buttons and optional external inputs](docs/controls.md). The default double-click window is 260 ms. Hold both built-in buttons to [request SIM or ERG](#switch-sim-and-erg).
+- [Buttons and optional external inputs](docs/controls.md). The built-in keys have a 260 ms double-click window. Hold both built-in buttons to [request SIM or ERG](#switch-sim-and-erg).
 - [Steering](docs/steering.md). Short turns request a pass by default. Manual steering is a build option. Turn only on a mechanically suitable trainer.
 - [Offline voice shortcuts](docs/voice.md). Enroll two short words locally for Camera and Lap. This experimental feature uses push-to-talk. Enrollment lasts until reboot or reset of the templates.
 - [Independent telemetry and example host](docs/protocol.md). The demo does not need a BicycleGarage installation. BLE data is local and unencrypted. Use a trusted environment. The firmware does not control trainer resistance directly.
@@ -85,7 +84,7 @@ Independent shifts require a host that supports the [drivetrain extension](docs/
 
 For the matching Arduino sources, see the [rebuild guide](docs/rebuild.md). Install PlatformIO Core and run `pio run -e sticks3`. Platform, board configuration and M5 libraries are pinned in [platformio.ini](platformio.ini). See [M5Stack hardware documentation](https://docs.m5stack.com/en/core/StickS3) and [OpenBikeControl BLE](https://github.com/OpenBikeControl/openbikecontrol-protocol/blob/main/BLE.md).
 
-Optional build flags are `-DBG_DOUBLE_MS=260`, `-DBG_DIM_SECONDS=40` (0 disables idle dimming) and `-DBG_MANUAL_STEER=1`. Set `-DBG_EXTERNAL_SHORTCUTS=0` for fast single shifts without double taps. To free G5 and G6 for another accessory, remove the `BG_EXTERNAL_UP` and `BG_EXTERNAL_DOWN` flags in `platformio.ini` and rebuild.
+Optional build flags are `-DBG_DOUBLE_MS=260`, `-DBG_DIM_SECONDS=40` (0 disables idle dimming) and `-DBG_MANUAL_STEER=1`. To assign SIM double-taps to passing (G5) and camera (G6), change `-DBG_EXTERNAL_SHORTCUTS=0` to `-DBG_EXTERNAL_SHORTCUTS=1` and rebuild. This adds the double-tap wait to single shifts. To free G5 and G6 for another accessory, remove the `BG_EXTERNAL_UP` and `BG_EXTERNAL_DOWN` flags in `platformio.ini` and rebuild.
 
 Run the portable tests with a C++11 compiler from the project root.
 

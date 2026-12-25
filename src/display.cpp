@@ -82,7 +82,15 @@ void displayRide(const Telemetry& t, int page, bool connected, int battery, bool
     screen.fillCircle(8, 10, 4, connected ? mint : amber);
     label(42, 10, 56, page == 3 ? "VOICE" : page == 1 ? "CLIMB" : page == 2 ? "GROUP" : t.erg ? "ERG" : workout ? "KEYS" : t.active ? "SIM" : "RIDE", paper);
     const bool message = status && status[0];
-    label(130, 10, 118, message && page != 3 ? status : connected ? "BLE linked" : "Pair via BLE", connected ? mint : amber);
+    char mode[24];
+    const char* link=connected ? "BLE linked" : "Pair via BLE";
+    if ((page==1 || page==2) && t.active) {
+        if (t.targetWatts()!=missing) {
+            snprintf(mode,sizeof(mode),"ERG %d W",t.targetWatts());
+            link=mode;
+        } else link=t.erg ? "ERG" : "SIM";
+    }
+    label(130, 10, 118, message && page != 3 ? status : link, connected ? mint : amber);
     metric(215, 10, 46, battery >= 0 && battery <= 100 ? battery : missing, 0, false, "%");
 
     if (page == 3) {

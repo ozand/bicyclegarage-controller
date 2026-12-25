@@ -41,12 +41,19 @@ static void sendAction(uint8_t a) {
     if (a==0xe0) { page=(page+1)%4; keys=Controls{}; armed=false; return; }
     if (a==0xe1) { steering.reset(); show("Hold still"); return; }
     if (a==0xe3) {
-        if (!ride.managed) {
+        if (!connected) { show("Connect BLE"); return; }
+        if (ride.legacyKeys()) {
             workout=!workout;
             show(workout?"Workout keys":"Ride keys");
         } else if (ride.structured()) show("Workout locked");
+        else if (!ride.active) show(ride.linked?"Start a ride":"Wait for data");
         else if (ride.modeRequest()<0) show("Wait for data");
-        else show(event(5,ride.modeRequest())?"Mode requested":"Link busy");
+        else if (ride.requestedMode>=0) show("Waiting...");
+        else if (event(5,ride.modeRequest())) {
+            ride.requestedMode=ride.modeRequest();
+            ride.requestedAt=millis();
+            show(ride.requestedMode?"Request ERG":"Request SIM");
+        } else show("Link busy");
         return;
     }
     if (!connected) { show("Connect BLE"); return; }
@@ -108,7 +115,16 @@ void loop() {
     uint8_t buf[20];size_t n=0;
     while (radioRead(buf,n)) ride.receive(buf,n,now);
     ride.expire(now);
-    if (ride.managed) workout=false;
+    if (!ride.legacyKeys()) workout=false;
+    if (ride.confirmed()) {
+        ride.requestedMode=-1;
+        page=0;
+        activity=now;
+        show(ride.erg?"ERG active":"SIM active");
+    } else if (ride.requestedMode>=0 && now-ride.requestedAt>=3000) {
+        ride.requestedMode=-1;
+        show("No confirmation");
+    }
     if (pressed && now-pressAt>=50) {radioButton(pressed,false);pressed=0;}
     const bool face=M5.BtnA.isPressed(),side=M5.BtnB.isPressed();
     const bool up=BG_EXTERNAL_UP>=0 && !digitalRead(BG_EXTERNAL_UP);

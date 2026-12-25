@@ -10,7 +10,7 @@ int main() {
     Telemetry t;
     // OpenBikeControl clients do not write extension packets.
     t.expire(8000);
-    assert(!t.linked && !t.active && t.gear == Telemetry::missing);
+    assert(!t.linked && !t.active && t.gear == Telemetry::missing && t.legacyKeys());
     assert(!t.receive(extra, sizeof extra, 8100));
     assert(!t.receive(base, 19, 8100));
     assert(!t.receive(base, 21, 8100));
@@ -52,12 +52,12 @@ int main() {
     base[2] = 0;
     assert(t.receive(base, sizeof base, 100));
     assert(t.linked && !t.active && !t.details && t.power == Telemetry::missing);
-    assert(!t.receive(extra, sizeof extra, 120));
+    assert(!t.receive(extra, sizeof extra, 120) && !t.legacyKeys());
     // A hold requests the opposite mode, but only host packets can change it.
     base[2]=1;
     assert(t.receive(base,20,200));
     assert(t.receive(extra,20,201));
-    assert(!t.managed && t.modeRequest()==-1); // legacy sender
+    assert(!t.managed && t.modeRequest()==-1 && t.legacyKeys()); // legacy sender
     auto target = [&](int v, uint32_t now) {
         extra[18]=uint8_t(v);
         extra[19]=uint8_t(uint16_t(v)>>8);
@@ -65,12 +65,16 @@ int main() {
     };
     assert(target(0,202));
     assert(t.managed && t.modeRequest()==1 && !t.erg && t.targetWatts()==Telemetry::missing);
+    t.requestedMode=t.modeRequest();
+    assert(!t.confirmed() && !t.legacyKeys());
     assert(!target(160,203) && !t.erg);
     base[2]=5;
     assert(t.receive(base,20,210) && t.erg && t.modeRequest()==-1);
+    assert(!t.confirmed()); // need target as well as ERG flag
     assert(!target(0,211) && !target(49,212) && !target(1001,213));
     assert(target(50,214) && target(1000,215) && target(160,216));
-    assert(t.targetWatts()==160 && t.modeRequest()==0 && t.power==187);
+    assert(t.targetWatts()==160 && t.modeRequest()==0 && t.power==187 && t.confirmed());
+    t.requestedMode=t.modeRequest();
     extra[2]=1;
     assert(!target(170,217) && t.targetWatts()==160);
     extra[2]=0;
@@ -80,11 +84,12 @@ int main() {
     base[2]=1;
     assert(t.receive(base,20,230) && t.targetWatts()==Telemetry::missing);
     assert(target(Telemetry::workoutSim,231) && t.structured() && t.modeRequest()==-1);
-    assert(target(0,232) && t.modeRequest()==1);
+    assert(!t.confirmed()); // structured SIM does not acknowledge a free ride request
+    assert(target(0,232) && t.modeRequest()==1 && t.confirmed());
     assert(t.receive(base,20,2500));
     t.expire(3233);
     assert(t.active && t.managed && t.modeRequest()==-1);
     t.expire(5501);
-    assert(!t.active && t.managed && t.modeRequest()==-1);
+    assert(!t.active && t.managed && t.modeRequest()==-1 && !t.legacyKeys() && t.requestedMode<0);
     puts("Telemetry tests passed");
 }

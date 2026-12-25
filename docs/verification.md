@@ -31,6 +31,15 @@ Run `python scripts/producer.py --ble --seconds 60`. Start on **Ride** outside w
 
 When the example exits, the controller should return to waiting for a connection. See the [button guide](controls.md) for timing and workout actions.
 
+## Verify trainer modes on a compatible host
+
+Use a free ride with virtual gears and a middle rear sprocket. The example sender above does not implement mode selection.
+
+1. In SIM, tap G5 twice and check for two harder rear shifts. Two G6 taps should return to the original sprocket.
+2. On Climb, hold the face and side buttons together for one second. Release both. The host should confirm ERG and the display should return to Ride with the current target.
+3. At a 160 W target, tap G5 to request 170 W, then G6 to return to 160 W. Check the target against the host. Measured watts may differ.
+4. Repeat the two-button hold on Group. Expect Ride to show SIM and the original gear. End the ride. Another hold must not change trainer mode.
+
 ## What still needs a rider
 
 The example cannot measure battery endurance, readability on your handlebar, [voice recognition](voice.md) in a noisy room or trainer response under load. Check these separately. Test [steering](steering.md) while stationary and only if the trainer allows the bars to turn.
