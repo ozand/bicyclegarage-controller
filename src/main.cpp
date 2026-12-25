@@ -40,8 +40,21 @@ static void sendAction(uint8_t a) {
     activity=millis();
     if (a==0xe0) { page=(page+1)%4; keys=Controls{}; armed=false; return; }
     if (a==0xe1) { steering.reset(); show("Hold still"); return; }
-    if (a==0xe3) { workout=!workout; show(workout?"Workout":"Ride mode");return; }
+    if (a==0xe3) {
+        if (!ride.managed) {
+            workout=!workout;
+            show(workout?"Workout keys":"Ride keys");
+        } else if (ride.structured()) show("Workout locked");
+        else if (ride.modeRequest()<0) show("Wait for data");
+        else show(event(5,ride.modeRequest())?"Mode requested":"Link busy");
+        return;
+    }
     if (!connected) { show("Connect BLE"); return; }
+    if (ride.managed && ride.trainer==Telemetry::missing &&
+        (a==Controls::ToggleFront || a==1 || a==2 || a==0x11 || a==0x12 || a==0x30 || a==0x31)) {
+        show("Wait for data");
+        return;
+    }
     if (a==Controls::ToggleFront) {
         if (ride.erg) { show("ERG active");return; }
         show(event(2,0)?"Toggle front":"No extension");
@@ -95,6 +108,7 @@ void loop() {
     uint8_t buf[20];size_t n=0;
     while (radioRead(buf,n)) ride.receive(buf,n,now);
     ride.expire(now);
+    if (ride.managed) workout=false;
     if (pressed && now-pressAt>=50) {radioButton(pressed,false);pressed=0;}
     const bool face=M5.BtnA.isPressed(),side=M5.BtnB.isPressed();
     const bool up=BG_EXTERNAL_UP>=0 && !digitalRead(BG_EXTERNAL_UP);

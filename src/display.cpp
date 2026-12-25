@@ -80,7 +80,7 @@ void displayRide(const Telemetry& t, int page, bool connected, int battery, bool
     if (!ready) return;
     screen.fillScreen(ink);
     screen.fillCircle(8, 10, 4, connected ? mint : amber);
-    label(42, 10, 56, page == 3 ? "VOICE" : page == 1 ? "CLIMB" : page == 2 ? "GROUP" : workout ? "ERG" : "RIDE", paper);
+    label(42, 10, 56, page == 3 ? "VOICE" : page == 1 ? "CLIMB" : page == 2 ? "GROUP" : t.erg ? "ERG" : workout ? "KEYS" : t.active ? "SIM" : "RIDE", paper);
     const bool message = status && status[0];
     label(130, 10, 118, message && page != 3 ? status : connected ? "BLE linked" : "Pair via BLE", connected ? mint : amber);
     metric(215, 10, 46, battery >= 0 && battery <= 100 ? battery : missing, 0, false, "%");
@@ -107,6 +107,9 @@ void displayRide(const Telemetry& t, int page, bool connected, int battery, bool
             metric(60, 67, 104, t.draft, 3, false, "%");
             fraction(148, 56, t.position, t.groupSize, 2);
             metric(207, 66, 56, t.gap10, 2, true);
+        } else if (t.erg && t.managed) {
+            label(120, 34, 222, t.structured() ? "WORKOUT TARGET" : "TARGET POWER", muted);
+            metric(120, 66, 222, t.targetWatts(), 3, false, " W");
         } else {
             captions("GEAR", "FRONT", "REAR");
             fraction(60, 102, t.gear, t.gears, 3);

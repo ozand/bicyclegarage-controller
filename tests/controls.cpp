@@ -190,5 +190,19 @@ int main() {
     d.workout = true;
     d.poll(0, 400);
     d.expect({});
+    Fixture mode;
+    mode.poll(0, 60);
+    mode.poll(3, 670); // 20 ms debounce + 650 ms, final tick still pending
+    mode.expect({});
+    mode.poll(3, 1);
+    mode.expect({0xe3});
+    mode.workout = true; // host acknowledgment while both keys are still down
+    mode.poll(3, 1300);
+    mode.poll(0, 100);
+    mode.tap(4);
+    mode.tap(8);
+    mode.poll(3, 900);
+    mode.poll(0, 300);
+    mode.expect({0x30, 0x31, 0xe3});
     puts("Controls tests passed");
 }

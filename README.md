@@ -26,27 +26,41 @@ Connect each switch between its signal and the shared ground. **Leave all power 
 
 With the bike stationary, connect over BLE and start a ride outside ERG. Select a middle rear sprocket. Press **+** for a smaller sprocket (harder), release, then press **−** for a larger one (easier). One tap shifts once after a 260 ms double-tap window. OpenBikeControl-only hosts get sequential shifts.
 
-| External action | During a ride |
+| External action | SIM with virtual gears |
 | --- | --- |
 | Hold + or − | Up to five rear shifts, starting after 500 ms |
 | Press both together | Toggle the front ring on a compatible double drivetrain |
 | Double-tap + | Request a pass on a compatible host |
 | Double-tap − | Change camera on a compatible host |
 
-See [shifter timing and compatibility](docs/controls.md#optional-shifters). In workout mode these buttons adjust intensity. The Voice page ignores both external switches. If the screen says **Release G5** or **Release G6** at startup, release both switches. If the message stays on, power off and check for a switch wired across two permanently connected legs.
+See [shifter timing and compatibility](docs/controls.md#optional-shifters). The Voice page ignores both external switches. If the screen says **Release G5** or **Release G6** at startup, release both switches. If the message stays on, power off and check for a switch wired across two permanently connected legs.
+
+## Switch SIM and ERG
+
+During a free ride with a compatible host, hold the **face and side buttons** together for **650 ms** on Ride, Climb or Group. Release them and check the Ride page. **Mode requested** only means the request was sent. Wait for the host to confirm the new mode. Repeat to go back. The two external switches together still control the front ring in SIM.
+
+| Mode shown on Ride | G5 (+) | G6 (−) | Main readout |
+| --- | --- | --- | --- |
+| SIM with virtual gears | Harder rear gear | Easier rear gear | Gear and tooth counts |
+| ERG on a free ride | +10 W | −10 W | TARGET POWER in watts |
+| ERG in a structured workout | +5 percentage points | −5 percentage points | WORKOUT TARGET in watts |
+
+BicycleGarage limits the free-ride target to 50–1000 W. At 160 W, one G5 press requests 170 W. The **WATTS** field below shows measured power, which can differ from the target. In ERG, holding a switch makes one adjustment and pressing both together has no effect. Structured workouts control their own mode.
+
+Older hosts without mode support can still use the local workout button layout. **KEYS** indicates that layout alone. A host without target telemetry cannot display a confirmed target. See the [protocol](docs/protocol.md#controller-events).
 
 ## On the StickS3
 
-Hold the face button to cycle through **Ride → Climb → Group → Voice**. Pairing appears before connection. ERG changes the controls on the Ride page.
+Hold the face button to cycle through **Ride → Climb → Group → Voice**. Pairing appears before connection. The screenshots below include earlier hosts that report gears without target watts.
 
 | Display | What to look for |
 | --- | --- |
 | ![Pair via BLE with an amber indicator](docs/screenshots/pair.png) | **Pairing** — Select **BG StickS3** in your cycling app. The amber dot turns green when Bluetooth connects. The upper right shows battery charge. |
-| ![Ride showing gear 16 of 22 and 50 and 17 teeth](docs/screenshots/ride.png) | **Ride** — The host confirms gear **16/22**, a 50-tooth chainring and a 17-tooth rear sprocket. The bottom row shows power, cadence, heart rate and road grade. |
+| ![Ride showing gear 16 of 22 and 50 and 17 teeth](docs/screenshots/ride.png) | **Ride** — Current firmware shows **SIM** during simulation. The host confirms gear **16/22**, a 50-tooth chainring and a 17-tooth rear sprocket. The bottom row shows power, cadence, heart rate and road grade. |
 | ![Climb with 850 metres to the top and 58 metres of ascent left](docs/screenshots/climb.png) | **Climb** — There are **850 m** of road left to the summit and **58 m** of elevation to gain. Compare the upcoming **7.6%** grade with the current **4.2%** below. |
 | ![Group showing 24 percent draft, third of eight, and a 2.4 metre gap](docs/screenshots/group.png) | **Group** — See the drafting benefit reported by the host, your position in the group and the gap in metres. Here you are **3rd of 8**. |
 | ![Voice prompting the rider to train the Camera shortcut](docs/screenshots/voice.png) | **Voice** — Hold the face button, wait for **Speak now**, then say “camera”. Repeat for “lap”. [Voice training](docs/voice.md) runs locally and resets on reboot. |
-| ![ERG workout mode with the drivetrain still visible](docs/screenshots/erg.png) | **ERG** — The top label changes to **ERG**. The face button now adjusts workout intensity. Use the side button to pause or resume with one click, or skip an interval with two. [All controls](docs/controls.md) |
+| ![ERG workout mode with the drivetrain still visible](docs/screenshots/erg.png) | **Legacy ERG display** — This older host sends the ERG flag alone. With target telemetry the large panel shows target watts in place of the gears. [All controls](docs/controls.md) |
 
 These 240 × 135 screenshots come from the [firmware display code](src/display.cpp) rendered with M5GFX on a computer using sample telemetry. Missing readings appear as `--`.
 
@@ -61,7 +75,7 @@ Independent shifts require a host that supports the [drivetrain extension](docs/
 
 ## Features and limits
 
-- [Buttons and optional external inputs](docs/controls.md). The default double-click window is 260 ms. Hold both keys to switch workout controls. An active host ERG flag also enables workout controls.
+- [Buttons and optional external inputs](docs/controls.md). The default double-click window is 260 ms. Hold both built-in buttons to [request SIM or ERG](#switch-sim-and-erg).
 - [Steering](docs/steering.md). Short turns request a pass by default. Manual steering is a build option. Turn only on a mechanically suitable trainer.
 - [Offline voice shortcuts](docs/voice.md). Enroll two short words locally for Camera and Lap. This experimental feature uses push-to-talk. Enrollment lasts until reboot or reset of the templates.
 - [Independent telemetry and example host](docs/protocol.md). The demo does not need a BicycleGarage installation. BLE data is local and unencrypted. Use a trusted environment. The firmware does not control trainer resistance directly.

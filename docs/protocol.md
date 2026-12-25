@@ -35,7 +35,9 @@ Write a complete 20-byte value per packet. Integers in the payload are signed 16
 | 12 | Power, W | Position, starting at 1 |
 | 14 | Cadence, rpm | Group size including rider |
 | 16 | Heart rate, bpm | Gap, tenths of a meter, positive ahead and negative behind |
-| 18 | Current gradient, tenths of a percent | Reserved, send missing |
+| 18 | Current gradient, tenths of a percent | Trainer mode and target, signed watts (see below) |
+
+The final details field advertises mode support. Send **−32768** for legacy hosts. For a free ride send **0** for SIM or **50…1000** for the target in ERG. During a structured workout send **−32767** for SIM or the negative target **−1…−32766** for ERG. Keep the base ERG bit consistent and set details flags to zero. A mode change clears the old target immediately. Stale data never authorizes mode selection. The measured power remains in the base packet at offset 12.
 
 Send base every 500 ms, then details if available. Send an inactive base at the end of the ride. Details are accepted only after an active base. Each snapshot replaces all fields in its page. After more than 3 s without details, the controller clears the details page. After more than 3 s without a base, it clears both pages. Invalid lengths, unknown types, unsupported versions and reserved header bits do not refresh these timers. Validate physical ranges on the host. For values outside the wire range use missing instead of wrapping.
 
@@ -49,6 +51,9 @@ Each notification has three bytes, `[version=1, opcode, signed int8 value]`. Ign
 | 2 | Shift front chainring | +1 harder (larger ring), −1 easier (smaller ring), 0 toggle on a double crankset |
 | 3 | Request pass | 1, use the application's permitted side |
 | 4 | Manual steering | −100 left through 0 centered to +100 right |
+| 5 | Request trainer mode on a free ride | 0 SIM, 1 ERG |
+
+Holding both built-in buttons sends an absolute mode request. Apply it only to an active free ride and return the actual mode and target in the next snapshots. Repeating a request for the current mode must leave it unchanged. Structured workouts retain control. G5 and G6 in ERG send OpenBikeControl Harder (0x30) and Easier (0x31). The host adjusts the target and reports it back.
 
 Use `01 02 00` only for a host with double-chainring toggle support. Older hosts ignore this event. For instance, `01 02 ff` requests an easier front chainring. Steering is an absolute command. Expire it after one second without an update. Shifts and passes are one-shot events. Do not replay them after reconnecting.
 
